@@ -26,6 +26,7 @@ function ok(name, cond, detail) {
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 function D() { return iframe.contentDocument; }
 function W() { return iframe.contentWindow; }
+function fbMode() { try { return W().eval("FEEDBACK_MODE"); } catch (e) { return "err:" + e; } }
 function loadApp(src, clear) {
   return new Promise((res) => {
     iframe.onload = () => setTimeout(res, 220);
@@ -42,7 +43,7 @@ function typeId(id, val) {
   const el = D().getElementById(id);
   if (!el) throw new Error("typeId: no element " + id);
   el.value = val;
-  el.dispatchEvent(new W().Event("input", { bubbles: true }));
+  el.dispatchEvent(new (W().Event)("input", { bubbles: true }));
 }
 function cardId() {
   const c = D().querySelector("#question-single .q-card");
@@ -82,7 +83,7 @@ async function seedCompleted(keepFb) {
 
     // ===== A. external default (no query) : hidden =====
     await loadApp("index.html", true);
-    ok("A1 external default FEEDBACK_MODE false", W().FEEDBACK_MODE === false, String(W().FEEDBACK_MODE));
+    ok("A1 external default FEEDBACK_MODE false", fbMode() === false, String(fbMode()));
     ok("A2 external default fab hidden", D().getElementById("btn-fb-open").classList.contains("hidden"));
     ok("A3 external default fab display none", W().getComputedStyle(D().getElementById("btn-fb-open")).display === "none");
     ok("A4 external default body has no fb-on", !D().body.classList.contains("fb-on"));
@@ -98,7 +99,7 @@ async function seedCompleted(keepFb) {
 
     // ===== B. external ?review=1 : on =====
     await loadApp("index.html?review=1", true);
-    ok("B1 review=1 -> FEEDBACK_MODE true", W().FEEDBACK_MODE === true, String(W().FEEDBACK_MODE));
+    ok("B1 review=1 -> FEEDBACK_MODE true", fbMode() === true, String(fbMode()));
     const fab0 = D().getElementById("btn-fb-open");
     ok("B2 fab visible", !fab0.classList.contains("hidden"));
     ok("B3 fab text (0건)", fab0.textContent.indexOf("피드백 모음 (0건)") >= 0, fab0.textContent);
@@ -119,7 +120,7 @@ async function seedCompleted(keepFb) {
 
     // reload -> persistence in quiz
     await loadApp("index.html?review=1", false);
-    ok("B12 reload keeps FEEDBACK_MODE", W().FEEDBACK_MODE === true);
+    ok("B12 reload keeps FEEDBACK_MODE", fbMode() === true);
     ok("B13 cover after reload (unanswered)", !D().getElementById("view-cover").classList.contains("hidden"));
     ok("B14 fab count persists (1건)", D().getElementById("btn-fb-open").textContent.indexOf("피드백 모음 (1건)") >= 0, D().getElementById("btn-fb-open").textContent);
     click("#btn-start"); await sleep(120);
@@ -155,7 +156,7 @@ async function seedCompleted(keepFb) {
     ok("B27 modal textarea has edited memo", items[0] && items[0].querySelector("textarea").value === memo1b, items[0] && items[0].querySelector("textarea").value);
     const memo1c = "1.01 모음 창에서 바로 수정";
     const taModal = items[0].querySelector("textarea");
-    taModal.value = memo1c; taModal.dispatchEvent(new W().Event("input", { bubbles: true })); await sleep(50);
+    taModal.value = memo1c; taModal.dispatchEvent(new (W().Event)("input", { bubbles: true })); await sleep(50);
     ok("B28 modal edit updates store", JSON.parse(W().localStorage.getItem("shopdiag_v4_fb"))["1.01"].text === memo1c);
     ok("B29 modal edit syncs survey textarea", D().getElementById("fb-s-1.01").value === memo1c, D().getElementById("fb-s-1.01").value);
 
@@ -223,17 +224,17 @@ async function seedCompleted(keepFb) {
 
     // ===== C. review=0 override & source default-true page =====
     await loadApp("index.html?review=0", false);
-    ok("C1 external review=0 -> false", W().FEEDBACK_MODE === false, String(W().FEEDBACK_MODE));
+    ok("C1 external review=0 -> false", fbMode() === false, String(fbMode()));
     await loadApp("qa_src_true.html", true);
-    ok("C2 source default (no query) -> true", W().FEEDBACK_MODE === true, String(W().FEEDBACK_MODE));
+    ok("C2 source default (no query) -> true", fbMode() === true, String(fbMode()));
     ok("C3 source default fab visible", !D().getElementById("btn-fb-open").classList.contains("hidden"));
     await loadApp("qa_src_true.html?review=0", false);
-    ok("C4 source review=0 -> false", W().FEEDBACK_MODE === false, String(W().FEEDBACK_MODE));
+    ok("C4 source review=0 -> false", fbMode() === false, String(fbMode()));
     ok("C5 source review=0 fab hidden", D().getElementById("btn-fb-open").classList.contains("hidden"));
     click("#btn-start"); await sleep(110);
     ok("C6 source review=0 no fb-box", D().querySelectorAll("#question-single .fb-box").length === 0);
     await loadApp("qa_src_true.html?review=1", false);
-    ok("C7 source review=1 -> true", W().FEEDBACK_MODE === true, String(W().FEEDBACK_MODE));
+    ok("C7 source review=1 -> true", fbMode() === true, String(fbMode()));
     click("#btn-start"); await sleep(110);
     ok("C8 source review=1 fb-box shown", D().querySelectorAll("#question-single .fb-box").length === 1);
 
