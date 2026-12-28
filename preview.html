@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>preview (temporary)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #202428; }
+  #frame-wrap { margin: 0 auto; overflow: hidden; }
+  iframe { border: 0; display: block; background: #F6F7F9; }
+</style>
+</head>
+<body>
+<div id="frame-wrap"><iframe id="app" title="app"></iframe></div>
+<script>
+const q = new URLSearchParams(location.search);
+const w = Number(q.get("w") || 390), h = Number(q.get("h") || 844);
+const state = q.get("state") || "report";
+const iframe = document.getElementById("app");
+const wrap = document.getElementById("frame-wrap");
+wrap.style.width = w + "px";
+wrap.style.height = h + "px";
+iframe.style.width = w + "px";
+iframe.style.height = h + "px";
+function D() { return iframe.contentDocument; }
+function W() { return iframe.contentWindow; }
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+function click(sel) { const el = D().querySelector(sel); if (el) el.click(); }
+function load(clear) {
+  return new Promise((res) => {
+    iframe.onload = () => setTimeout(res, 200);
+    if (clear) { try { W().localStorage.clear(); } catch (e) {} }
+    iframe.src = "index.html?ts=" + Date.now();
+  });
+}
+(async function () {
+  if (state === "report") {
+    await load(false);
+    if (q.get("tab") === "survey") { click("#tab-report-survey"); await sleep(120); }
+    const acc = q.get("acc");
+    if (acc) { click('.acc-btn[data-acc="' + acc + '"]'); await sleep(120); }
+    if (q.get("open") === "all") { click("#btn-open-details"); await sleep(250); }
+    if (q.get("scroll")) { document.querySelector("#frame-wrap").scrollTop = Number(q.get("scroll")); W().scrollTo(0, Number(q.get("scroll"))); }
+    if (q.get("ev")) { click("#btn-evidence-toggle"); await sleep(100); }
+    document.title = "preview ready";
+    return;
+  }
+  if (state === "cover" || state === "quiz") {
+    await load(true);
+    if (state === "quiz") {
+      click("#btn-start"); await sleep(120);
+      const ch = q.get("ch");
+      if (ch) { click('#chapter-tabs button[data-ch="' + ch + '"]'); await sleep(100); }
+      const steps = Number(q.get("steps") || 0);
+      for (let i = 0; i < steps; i++) { click("#btn-next-q"); await sleep(30); }
+      const pick = q.get("pick");
+      if (pick !== null && pick !== undefined) { click('#question-single .opt-btn[data-idx="' + pick + '"]'); await sleep(60); }
+      const pickIdx = q.get("pickfact");
+      if (pickIdx !== null && pickIdx !== undefined) { click('#question-single .opt-btn[data-idx="' + pickIdx + '"]'); await sleep(60); }
+    }
+    document.title = "preview ready";
+  }
+})();
+</script>
+</body>
+</html>
