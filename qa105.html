@@ -94,10 +94,13 @@ function idsIn(sel) {
     }
     ok("20 answered progress", progressText() === "20 / 105 · 저장됨", progressText());
     await loadApp(false);
-    ok("resume cover text", D().getElementById("btn-start").textContent === "이어서 하기 (20/105)", D().getElementById("btn-start").textContent);
-    click("#btn-start"); await sleep(120);
-    ok("resume at 2.05", cardId() === "2.05", cardId());
+    ok("reload auto-resumes quiz", !D().getElementById("view-quiz").classList.contains("hidden"), cardId());
+    ok("resume at 2.09", cardId() === "2.09", cardId());
     ok("resume keeps progress", progressText() === "20 / 105 · 저장됨", progressText());
+    click("#btn-back-cover"); await sleep(120);
+    ok("back cover → 이어서 하기 20/105", D().getElementById("btn-start").textContent === "이어서 하기 (20/105)", D().getElementById("btn-start").textContent);
+    click("#btn-start"); await sleep(120);
+    ok("continue → 2.09", cardId() === "2.09", cardId());
 
     // 3) finish all with 3 branch triggers (2.19→3, 3.21→3, 4.25→0)
     let guard = 0;
