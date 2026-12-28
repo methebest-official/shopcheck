@@ -1508,7 +1508,7 @@ body.fb-on .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     </div>
     <div id="fb-copy-msg" class="fb-msg hidden" aria-live="polite"></div>
     <div id="fb-copy-fallback" class="fb-fallback hidden">
-      <p>아래 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+      <p>아래 내용을 길게 눌러 전체 선택한 뒤 복사해도 됩니다.</p>
       <textarea id="fb-copy-textarea" readonly rows="8"></textarea>
     </div>
     <div id="fb-clear-confirm" class="fb-confirm hidden">
@@ -3569,14 +3569,18 @@ function fbShowCopyFallback(text) {
 function fbCopyAll() {
   const text = buildFeedbackText();
   if (!text) { fbShowMsg("복사할 메모가 없습니다.", true); return; }
+  const wrap = document.getElementById("fb-copy-fallback");
+  const ta = document.getElementById("fb-copy-textarea");
+  if (wrap && ta) { ta.value = text; wrap.classList.remove("hidden"); }
   const done = () => {
-    const fb = document.getElementById("fb-copy-fallback");
-    if (fb) fb.classList.add("hidden");
-    fbShowMsg("전체 피드백을 복사했습니다. 채팅창에 그대로 붙여넣어 주세요.", false);
+    fbShowMsg("전체 피드백을 복사했습니다. 채팅창에 그대로 붙여넣어 주세요. 아래 상자에서 길게 눌러 복사해도 됩니다.", false);
     const b = document.getElementById("btn-fb-copy");
     if (b) { b.textContent = "복사 완료!"; setTimeout(() => { b.textContent = "전체 피드백 복사"; }, 1800); }
   };
-  const fallback = () => fbShowCopyFallback(text);
+  const fallback = () => {
+    fbShowMsg("클립보드가 막혀 있어요. 아래 상자를 길게 눌러 전체 선택한 뒤 복사해 주세요.", true);
+    try { if (ta) { ta.focus(); ta.select(); } } catch (e) {}
+  };
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(fallback);
