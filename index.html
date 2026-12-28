@@ -3577,11 +3577,13 @@ function fbCopyAll() {
     if (b) { b.textContent = "복사 완료!"; setTimeout(() => { b.textContent = "전체 피드백 복사"; }, 1800); }
   };
   const fallback = () => fbShowCopyFallback(text);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(fallback);
-  } else {
-    fallback();
-  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+      return;
+    }
+  } catch (e) {}
+  fallback();
 }
 function fbSaveFile() {
   const text = buildFeedbackText();
