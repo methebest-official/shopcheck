@@ -30,7 +30,7 @@ function typeId(id, val) {
   const el = D().getElementById(id);
   if (!el) return;
   el.value = val;
-  el.dispatchEvent(new W().Event("input", { bubbles: true }));
+  el.dispatchEvent(new (W().Event)("input", { bubbles: true }));
 }
 function load(src, clear) {
   return new Promise((res) => {
