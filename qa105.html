@@ -39,7 +39,7 @@ function click(sel) {
   el.click();
 }
 function type(sel, val) {
-  const el = D().querySelector(sel);
+  const el = sel.charAt(0) === "#" ? D().getElementById(sel.slice(1)) : D().querySelector(sel);
   if (!el) throw new Error("type: no element " + sel);
   el.value = val;
   el.dispatchEvent(new Event("input", { bubbles: true }));
