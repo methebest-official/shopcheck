@@ -1180,6 +1180,71 @@ button:active { transform: scale(0.985); }
   #report-panel-survey.hidden { display: none !important; }
   .modal-backdrop { display: none !important; }
 }
+/* ================= v5 검수용 문항 피드백 메모 (FEEDBACK_MODE) ================= */
+.fb-fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 70;
+  min-height: 46px;
+  max-width: calc(100vw - 28px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(17, 24, 39, 0.22);
+}
+.fb-fab:active { transform: translateX(-50%) scale(0.98); }
+body.fb-on .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.fb-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.fb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.fb-label { font-size: 12.5px; font-weight: 800; color: var(--accent); }
+.fb-status { font-size: 11.5px; font-weight: 700; color: var(--ok); opacity: 0; transition: opacity 0.2s ease; min-height: 16px; }
+.fb-status.show { opacity: 1; }
+.fb-textarea {
+  width: 100%;
+  min-height: 74px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  resize: vertical;
+}
+.fb-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fb-textarea::placeholder { color: var(--ink-muted); opacity: 0.8; }
+.fb-modal-count { font-family: Pretendard, -apple-system, sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); }
+.fb-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 4px 0 10px; }
+.fb-actions .fb-act { width: 100%; min-width: 0; min-height: 46px; font-size: 13.5px; padding: 8px 8px; }
+@media (max-width: 480px) { .fb-actions { grid-template-columns: 1fr; } }
+.fb-msg { font-size: 12.5px; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 9px 12px; margin: 0 0 10px; line-height: 1.5; }
+.fb-fallback { margin: 0 0 12px; }
+.fb-fallback p { margin: 0 0 6px; font-size: 12.5px; color: var(--ink-muted); }
+.fb-fallback textarea { width: 100%; min-height: 150px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; font-family: inherit; color: var(--ink); background: var(--bg); }
+.fb-confirm { border: 1px solid var(--danger); background: var(--danger-soft); border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+.fb-confirm p { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--danger); }
+.fb-confirm-row { display: flex; gap: 8px; }
+.fb-confirm-row button { flex: 1; }
+.fb-danger-btn { min-height: 46px; border-radius: 12px; border: 1px solid var(--danger); background: var(--danger); color: var(--surface); font-size: 14px; font-weight: 700; padding: 10px 14px; }
+.fb-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; margin-top: 10px; background: var(--bg); }
+.fb-item-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 4px; }
+.fb-item-code { font-size: 12.5px; font-weight: 800; color: var(--bronze); }
+.fb-item-area { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.fb-item-head .fb-jump { margin-left: auto; min-height: 44px; padding: 4px 2px; font-size: 12.5px; }
+.fb-item-q { margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+.fb-item-sel { margin: 0 0 8px; font-size: 12px; color: var(--ink-muted); }
+.fb-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.fb-item-time { font-size: 11px; color: var(--ink-muted); }
+.fb-empty { padding: 22px 8px; text-align: center; font-size: 13.5px; color: var(--ink-muted); line-height: 1.6; }
+@media print { .fb-fab, .fb-box { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1386,6 +1451,9 @@ button:active { transform: scale(0.985); }
   </section>
 </div>
 
+<!-- ================= 검수용 문항 피드백 모음 버튼 ================= -->
+<button type="button" class="fb-fab hidden" id="btn-fb-open" aria-label="문항 피드백 모음 열기">✏️ 피드백 모음 (<span id="fb-count-num">0</span>건)</button>
+
 <!-- ================= 제출 전 확인 모달 ================= -->
 <div id="modal-submit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="결과 보고서 발행 전 확인">
   <div class="modal-card">
@@ -1425,6 +1493,35 @@ button:active { transform: scale(0.985); }
   </div>
 </div>
 
+<!-- ================= 검수용 문항 피드백 모음 모달 ================= -->
+<div id="modal-feedback" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="문항 피드백 모음">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>✏️ 문항 피드백 모음 <span class="fb-modal-count" id="fb-modal-count">(0건)</span></h3>
+      <button type="button" class="btn-ghost" id="btn-fb-close">닫기 ✕</button>
+    </div>
+    <p class="modal-sub">작성한 메모를 장별·문항 번호순으로 모아 보여 드립니다. 여기서 바로 고쳐도 같은 내용이 저장돼요.</p>
+    <div class="fb-actions">
+      <button type="button" class="btn-primary fb-act" id="btn-fb-copy">전체 피드백 복사</button>
+      <button type="button" class="btn-secondary fb-act" id="btn-fb-save">파일로 저장 (.txt)</button>
+      <button type="button" class="btn-secondary fb-act" id="btn-fb-clear">메모 비우기</button>
+    </div>
+    <div id="fb-copy-msg" class="fb-msg hidden" aria-live="polite"></div>
+    <div id="fb-copy-fallback" class="fb-fallback hidden">
+      <p>아래 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+      <textarea id="fb-copy-textarea" readonly rows="8"></textarea>
+    </div>
+    <div id="fb-clear-confirm" class="fb-confirm hidden">
+      <p id="fb-clear-confirm-text">작성된 메모를 모두 지웁니다. 되돌릴 수 없어요.</p>
+      <div class="fb-confirm-row">
+        <button type="button" class="btn-secondary" id="btn-fb-clear-cancel">취소</button>
+        <button type="button" class="fb-danger-btn" id="btn-fb-clear-ok">전체 삭제</button>
+      </div>
+    </div>
+    <div id="fb-list"></div>
+  </div>
+</div>
+
 <script>
 /*
  * ══════════════════════════════════════════════════════════════════════
@@ -1451,6 +1548,14 @@ button:active { transform: scale(0.985); }
 const PROJECT_TITLE = "「당신의 샵은 안녕하신가요?」 에스테틱 경영진단 솔루션";
 const TEST_UNLOCK_MODE = true; // 테스트 완료 후 false로 변경하면 1회 전용 잠금 재적용
 const SHOW_REF_AVG = false; // 실제 응답 데이터가 누적되면 true로 켜서 비교 평균 표시
+
+/* 검수용 문항 피드백 메모 스위치 — URL ?review=1 켬 / ?review=0 끔, 없으면 아래 기본값 */
+const FEEDBACK_MODE = (function () {
+  const rv = (function () { try { return new URLSearchParams(window.location.search).get("review"); } catch (e) { return null; } })();
+  if (rv === "1") return true;
+  if (rv === "0") return false;
+  return false; // 기본값 (미니앱·검수용 원본: true / 외부 공유본: false)
+})();
 const REF_AVG = {}; // 실측 누적 후 입력 (표본 수·기간 확인 전에는 비워 둡니다)
 
 const CHAPTERS = [
@@ -2419,9 +2524,11 @@ function renderQuiz() {
       ${q.note ? `<p class="q-note">${escTerm(q.note)}</p>` : ""}
       ${bodyHtml}
       <div id="branch-hint"></div>
+      ${FEEDBACK_MODE ? fbBoxHtml(q.id, "q") : ""}
     </div>`;
   const bh = document.getElementById("branch-hint");
   if (bh && branchHint(q)) bh.innerHTML = `<div class="branch-hint">${escTerm(branchHint(q))}</div>`;
+  bindFbInputs(card);
 
   card.querySelectorAll(".opt-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -2987,17 +3094,19 @@ function renderReadonlySurvey(A) {
         </button>
         <div class="ch-acc-body${idx === 0 ? "" : " hidden"}" id="ro-body-${ch.id}">
           ${qs.map(q => {
-            return `<div class="ro-q-card">
+            return `<div class="ro-q-card" data-ro-card="${q.id}">
               <div class="ro-q-head"><span>${badgeHtml(q)} [${q.id}] ${escTerm(q.area)}</span>${isSkipped(q) ? `<span class="ro-opt-mark">조건 해당 없음</span>` : (q.kind === "op" && answers[q.id] === -1 ? `<span class="ro-opt-mark">판단 보류</span>` : "")}</div>
               <p class="ro-q-title">${escTerm(q.q)}</p>
               ${q.note ? `<p class="ro-q-note" style="font-size:12.5px;color:var(--ink-muted);margin:0 0 6px;">${escTerm(q.note)}</p>` : ""}
               ${surveyAnswerHtml(q)}
               ${q.kind === "case" && !isSkipped(q) ? `<div class="ro-memo"><strong>판단 기준 메모</strong> ${escTerm(q.memo)}</div>` : ""}
+              ${FEEDBACK_MODE ? fbBoxHtml(q.id, "s") : ""}
             </div>`;
           }).join("")}
         </div>
       </div>`;
   }).join("");
+  bindFbInputs(roWrap);
   roWrap.querySelectorAll(".ch-acc-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const body = document.getElementById("ro-body-" + btn.dataset.roAcc);
@@ -3331,11 +3440,285 @@ function toggleAcc(acc) {
   if (btn) btn.setAttribute("aria-expanded", String(open));
 }
 
+
+/* ================= v5 검수용 문항 피드백 메모 (FEEDBACK_MODE) ================= */
+const LS_FB = KEY_PREFIX + "fb"; // shopdiag_v4_fb — { [문항id]: { text, updatedAt } }
+let fbStore = {};
+let fbStatusTimers = {};
+
+function loadFeedback() {
+  fbStore = {};
+  try {
+    const raw = localStorage.getItem(LS_FB);
+    const obj = raw ? JSON.parse(raw) : {};
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      Object.keys(obj).forEach(k => {
+        const it = obj[k];
+        if (it && typeof it.text === "string" && it.text.trim() !== "") {
+          fbStore[k] = { text: it.text, updatedAt: typeof it.updatedAt === "string" ? it.updatedAt : "" };
+        }
+      });
+    }
+  } catch (e) { fbStore = {}; }
+}
+function persistFeedback() {
+  try { localStorage.setItem(LS_FB, JSON.stringify(fbStore)); } catch (e) {}
+}
+function fbGet(id) {
+  return (fbStore[id] && typeof fbStore[id].text === "string") ? fbStore[id].text : "";
+}
+function fbCount() {
+  return Object.keys(fbStore).filter(id => QMAP[id] && fbStore[id] && fbStore[id].text && fbStore[id].text.trim() !== "").length;
+}
+function sortedFeedbackQuestions() {
+  return QUESTIONS.slice()
+    .filter(q => fbGet(q.id).trim() !== "")
+    .sort((a, b) => (a.ch - b.ch) || (parseFloat(a.id) - parseFloat(b.id)));
+}
+function fbTimeText(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const p = n => (n < 10 ? "0" + n : String(n));
+  return `${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function setFeedback(id, text) {
+  if (text && text.trim() !== "") {
+    fbStore[id] = { text: text, updatedAt: new Date().toISOString() };
+  } else {
+    delete fbStore[id];
+  }
+  persistFeedback();
+  updateFbCountUI();
+  const tEl = document.querySelector(`[data-fb-time="${id}"]`);
+  if (tEl) tEl.textContent = fbTimeText(fbStore[id] ? fbStore[id].updatedAt : "");
+}
+function flashFbStatus(id, msg) {
+  document.querySelectorAll(`[data-fb-status="${id}"]`).forEach(el => {
+    el.textContent = msg;
+    el.classList.add("show");
+  });
+  if (fbStatusTimers[id]) clearTimeout(fbStatusTimers[id]);
+  fbStatusTimers[id] = setTimeout(() => {
+    document.querySelectorAll(`[data-fb-status="${id}"]`).forEach(el => { el.classList.remove("show"); });
+  }, 1300);
+}
+function syncFbInputs(id, src) {
+  document.querySelectorAll(`textarea[data-fb-input="${id}"]`).forEach(ta => {
+    if (ta !== src && ta.value !== src.value) ta.value = src.value;
+  });
+}
+function fbBoxHtml(qid, ctx) {
+  if (!FEEDBACK_MODE) return "";
+  return `<div class="fb-box" data-fb-box="${qid}">
+      <div class="fb-head">
+        <label class="fb-label" for="fb-${ctx}-${qid}">✏️ 문항 피드백 메모</label>
+        <span class="fb-status" data-fb-status="${qid}" aria-live="polite"></span>
+      </div>
+      <textarea class="fb-textarea" id="fb-${ctx}-${qid}" data-fb-input="${qid}" rows="2" placeholder="이 문항에서 고칠 점·보완할 점을 적어 주세요"></textarea>
+    </div>`;
+}
+function bindFbInputs(root) {
+  if (!FEEDBACK_MODE || !root) return;
+  root.querySelectorAll("textarea[data-fb-input]").forEach(ta => {
+    const id = ta.dataset.fbInput;
+    if (!ta.dataset.fbBound) {
+      ta.dataset.fbBound = "1";
+      ta.value = fbGet(id);
+      ta.addEventListener("input", () => {
+        setFeedback(id, ta.value);
+        syncFbInputs(id, ta);
+        flashFbStatus(id, "저장됨");
+      });
+    }
+  });
+}
+function updateFbCountUI() {
+  const n = fbCount();
+  const num = document.getElementById("fb-count-num");
+  if (num) num.textContent = String(n);
+  const mc = document.getElementById("fb-modal-count");
+  if (mc) mc.textContent = `(${n}건)`;
+}
+function buildFeedbackText() {
+  const qs = sortedFeedbackQuestions();
+  return qs.map(q => {
+    const lines = [`[${q.id}] ${q.q}`];
+    if (!isSkipped(q) && isAnswered(q)) lines.push(`- 선택: ${chosenText(q, answers[q.id])}`);
+    lines.push("- 메모: " + fbGet(q.id).trim().split(/\r?\n/).join("\n  "));
+    return lines.join("\n");
+  }).join("\n\n") + (qs.length ? "\n" : "");
+}
+function fbShowMsg(text, isErr) {
+  const box = document.getElementById("fb-copy-msg");
+  if (!box) return;
+  box.textContent = text;
+  box.classList.remove("hidden");
+  box.style.color = isErr ? "var(--danger)" : "var(--ok)";
+  box.style.background = isErr ? "var(--danger-soft)" : "var(--ok-soft)";
+}
+function fbShowCopyFallback(text) {
+  const wrap = document.getElementById("fb-copy-fallback");
+  const ta = document.getElementById("fb-copy-textarea");
+  if (!wrap || !ta) return;
+  ta.value = text;
+  wrap.classList.remove("hidden");
+  try { ta.focus(); ta.select(); } catch (e) {}
+  fbShowMsg("클립보드가 막혀 있어요. 아래 상자 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.", true);
+}
+function fbCopyAll() {
+  const text = buildFeedbackText();
+  if (!text) { fbShowMsg("복사할 메모가 없습니다.", true); return; }
+  const done = () => {
+    const fb = document.getElementById("fb-copy-fallback");
+    if (fb) fb.classList.add("hidden");
+    fbShowMsg("전체 피드백을 복사했습니다. 채팅창에 그대로 붙여넣어 주세요.", false);
+    const b = document.getElementById("btn-fb-copy");
+    if (b) { b.textContent = "복사 완료!"; setTimeout(() => { b.textContent = "전체 피드백 복사"; }, 1800); }
+  };
+  const fallback = () => fbShowCopyFallback(text);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+function fbSaveFile() {
+  const text = buildFeedbackText();
+  if (!text) { fbShowMsg("저장할 메모가 없습니다.", true); return; }
+  const d = new Date();
+  const p = n => (n < 10 ? "0" + n : String(n));
+  const fname = `shopcheck_feedback_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.txt`;
+  try {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { document.body.removeChild(a); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 1500);
+    fbShowMsg(`파일로 저장을 시작했습니다: ${fname}`, false);
+  } catch (e) {
+    fbShowMsg("이 환경에서는 파일 저장이 막혀 있습니다. '전체 피드백 복사'를 이용해 주세요.", true);
+  }
+}
+function renderFeedbackModal() {
+  const list = document.getElementById("fb-list");
+  if (!list) return;
+  const qs = sortedFeedbackQuestions();
+  updateFbCountUI();
+  if (!qs.length) {
+    list.innerHTML = `<div class="fb-empty">아직 작성한 문항 피드백 메모가 없습니다.<br>각 문항 아래 <strong>✏️ 문항 피드백 메모</strong> 칸에 적으면 여기에 모입니다.</div>`;
+    return;
+  }
+  list.innerHTML = qs.map(q => {
+    const sel = (!isSkipped(q) && isAnswered(q)) ? `<p class="fb-item-sel">- 선택: ${escTerm(chosenText(q, answers[q.id]))}</p>` : "";
+    const when = fbTimeText(fbStore[q.id] ? fbStore[q.id].updatedAt : "");
+    return `<div class="fb-item" data-fb-item="${q.id}">
+        <div class="fb-item-head">
+          <span class="fb-item-code">[${q.id}]</span>
+          <span class="fb-item-area">${escTerm(q.area)}</span>
+          <button type="button" class="link-btn fb-jump" data-fb-jump="${q.id}">문항으로 이동 →</button>
+        </div>
+        <p class="fb-item-q">${escTerm(q.q)}</p>
+        ${sel}
+        <textarea class="fb-textarea" data-fb-input="${q.id}" rows="3" aria-label="${q.id} 문항 피드백 메모"></textarea>
+        <div class="fb-item-foot"><span class="fb-status" data-fb-status="${q.id}" aria-live="polite"></span><span class="fb-item-time" data-fb-time="${q.id}">${escTerm(when)}</span></div>
+      </div>`;
+  }).join("");
+  bindFbInputs(list);
+  list.querySelectorAll("[data-fb-jump]").forEach(btn => {
+    btn.addEventListener("click", () => fbJumpTo(btn.dataset.fbJump));
+  });
+}
+function openFeedbackModal() {
+  if (!FEEDBACK_MODE) return;
+  document.getElementById("fb-copy-msg").classList.add("hidden");
+  document.getElementById("fb-copy-fallback").classList.add("hidden");
+  document.getElementById("fb-clear-confirm").classList.add("hidden");
+  renderFeedbackModal();
+  openModal("modal-feedback");
+}
+function closeFeedbackModal() { closeModal("modal-feedback"); }
+function fbShowClearConfirm() {
+  const n = fbCount();
+  if (!n) { fbShowMsg("비울 메모가 없습니다.", true); return; }
+  const t = document.getElementById("fb-clear-confirm-text");
+  if (t) t.textContent = `작성된 메모 ${n}건이 모두 삭제됩니다. 되돌릴 수 없어요.`;
+  document.getElementById("fb-clear-confirm").classList.remove("hidden");
+}
+function fbClearAll() {
+  fbStore = {};
+  try { localStorage.removeItem(LS_FB); } catch (e) {}
+  document.getElementById("fb-clear-confirm").classList.add("hidden");
+  document.getElementById("fb-copy-msg").classList.add("hidden");
+  document.getElementById("fb-copy-fallback").classList.add("hidden");
+  document.querySelectorAll("textarea[data-fb-input]").forEach(ta => { ta.value = ""; });
+  updateFbCountUI();
+  renderFeedbackModal();
+  fbShowMsg("문항 피드백 메모를 모두 비웠습니다.", false);
+}
+function fbJumpTo(qid) {
+  closeFeedbackModal();
+  const q = QMAP[qid];
+  if (!q) return;
+  const act = activeQuestions();
+  const idx = act.findIndex(x => x.id === qid);
+  if (idx >= 0) {
+    quizIndex = idx;
+    renderQuiz();
+    showView("quiz");
+    scrollTop();
+    return;
+  }
+  // 조건 분기로 건너뛴 문항 — 제출 후라면 설문지 탭의 해당 카드로 이동
+  if (isCompleted()) {
+    renderReport(false);
+    const tabSrv = document.getElementById("tab-report-survey");
+    if (tabSrv) tabSrv.click();
+    const body = document.getElementById("ro-body-" + q.ch);
+    if (body) body.classList.remove("hidden");
+    const cardEl = document.querySelector(`[data-ro-card="${qid}"]`);
+    if (cardEl && cardEl.scrollIntoView) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+function initFeedbackUI() {
+  if (!FEEDBACK_MODE) return;
+  document.body.classList.add("fb-on");
+  const fab = document.getElementById("btn-fb-open");
+  if (fab) {
+    fab.classList.remove("hidden");
+    fab.addEventListener("click", openFeedbackModal);
+  }
+  const closeBtn = document.getElementById("btn-fb-close");
+  if (closeBtn) closeBtn.addEventListener("click", closeFeedbackModal);
+  const backdrop = document.getElementById("modal-feedback");
+  if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target && e.target.id === "modal-feedback") closeFeedbackModal(); });
+  const copyBtn = document.getElementById("btn-fb-copy");
+  if (copyBtn) copyBtn.addEventListener("click", fbCopyAll);
+  const saveBtn = document.getElementById("btn-fb-save");
+  if (saveBtn) saveBtn.addEventListener("click", fbSaveFile);
+  const clearBtn = document.getElementById("btn-fb-clear");
+  if (clearBtn) clearBtn.addEventListener("click", fbShowClearConfirm);
+  const clearCancel = document.getElementById("btn-fb-clear-cancel");
+  if (clearCancel) clearCancel.addEventListener("click", () => document.getElementById("fb-clear-confirm").classList.add("hidden"));
+  const clearOk = document.getElementById("btn-fb-clear-ok");
+  if (clearOk) clearOk.addEventListener("click", fbClearAll);
+  updateFbCountUI();
+}
+
 /* ---------- 시작 ---------- */
 function init() {
   fillStaticCounts();
   loadSaved();
+  if (FEEDBACK_MODE) loadFeedback();
   bindEvents();
+  initFeedbackUI();
   const view = localStorage.getItem(LS_VIEW) || "cover";
   if (!TEST_UNLOCK_MODE && isCompleted()) { renderReport(false); return; }
   if (isCompleted()) {
